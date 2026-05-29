@@ -1,5 +1,21 @@
 # Registro de Pruebas
 
+## PFO 3 — Sistema Distribuido con Sockets
+
+### Servidor y cliente corriendo en paralelo
+![pfo3-servidor-cliente](PFO3/image1.png)
+Vista dividida: servidor (`servidor_socket.py`) en la terminal izquierda mostrando logs por acción y worker, cliente (`cliente_socket.py`) en la derecha creando una tarea via socket TCP.
+
+### Listar todas las tareas
+![pfo3-listar](PFO3/image2.png)
+Listado completo de tareas con estado (✓ completada / ○ pendiente) recibido desde el servidor por socket.
+
+### Completar múltiples tareas y ver pendientes
+![pfo3-completar-pendientes](PFO3/image3.png)
+Completado de las tareas ID 12 y 13 en una sola operación separada por coma, seguido del listado de tareas pendientes actualizado.
+
+---
+
 ## Cliente de consola
 
 ### Registro de usuario y login
