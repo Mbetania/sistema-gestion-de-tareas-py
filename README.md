@@ -3,7 +3,7 @@
 ## PFO 3 — Sistema Distribuido con Sockets
 
 ### Diagrama de arquitectura
-![alt text](image.png)
+![alt text](PFO3/image.png)
 
 Alternativamente pegar el siguiente codigo en:
 https://mermaid.live/
