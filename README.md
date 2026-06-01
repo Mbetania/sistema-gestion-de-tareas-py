@@ -1,6 +1,105 @@
 # Sistema de Gestión de Tareas
 
-Proyecto PFO 2 - API Flask + SQLite
+## PFO 3 — Sistema Distribuido con Sockets
+
+### Diagrama de arquitectura
+![alt text](image.png)
+
+Alternativamente pegar el siguiente codigo en:
+https://mermaid.live/
+```mermaid
+graph TB
+    subgraph Clientes
+        C1[Cliente Web]
+        C2[Cliente Móvil]
+        C3[cliente_socket.py]
+    end
+
+    subgraph Balanceador
+        LB[Nginx / HAProxy]
+    end
+
+    subgraph Servidores["Servidores Workers (servidor_socket.py)"]
+        direction TB
+        S1["Servidor 1\n― thread worker-1\n― thread worker-2\n― thread worker-3\n― thread worker-4"]
+        S2["Servidor 2\n― thread worker-1\n― thread worker-2\n― thread worker-3\n― thread worker-4"]
+    end
+
+    subgraph Cola["Cola de mensajes"]
+        MQ[RabbitMQ]
+    end
+
+    subgraph Almacenamiento
+        DB[(PostgreSQL)]
+        S3[(S3 / MinIO)]
+    end
+
+    C1 -->|TCP socket| LB
+    C2 -->|TCP socket| LB
+    C3 -->|TCP socket :9000| LB
+
+    LB -->|round-robin| S1
+    LB -->|round-robin| S2
+
+    S1 <-->|publish / consume| MQ
+    S2 <-->|publish / consume| MQ
+
+    S1 --> DB
+    S2 --> DB
+    S1 --> S3
+    S2 --> S3
+```
+
+> **Nota:** La implementación local (`servidor_socket.py` + `cliente_socket.py`) modela un nodo servidor con su pool de threads. El balanceador y RabbitMQ se representan en el diagrama como capa de producción.
+
+## Capturas de pantalla PFO 3
+
+Las capturas que verifican el funcionamiento del sistema distribuido se encuentran en `registro/PFO3/`.
+
+Podés ver el paso a paso accediendo a [registro/registro.md](registro/registro.md#pfo-3--sistema-distribuido-con-sockets).
+
+---
+
+## PFO 3 — Cómo ejecutar el sistema distribuido
+
+### Iniciar el servidor
+
+```bash
+python servidor_socket.py
+```
+
+El servidor queda escuchando en el puerto `9000` con un pool de **4 threads worker**.
+
+### Iniciar el cliente (en otra terminal)
+
+```bash
+python cliente_socket.py
+```
+
+### Protocolo de comunicación
+
+El cliente y el servidor intercambian mensajes JSON separados por `\n` sobre TCP.
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `action` | string | `crear`, `listar`, `pendientes`, `completar` |
+| `descripcion` | string | Texto de la tarea (solo en `crear`) |
+| `id` | int | ID de la tarea (solo en `completar`) |
+| `usuario_id` | int | ID del usuario (solo en `crear`) |
+
+**Ejemplo de request:**
+```json
+{"action": "crear", "descripcion": "Revisar PR", "usuario_id": 1}
+```
+
+**Ejemplo de response:**
+```json
+{"ok": true, "mensaje": "Tarea creada"}
+```
+
+---
+
+## PFO 2 — API Flask + SQLite
 
 ## Requisitos
 - Python 3.8+
